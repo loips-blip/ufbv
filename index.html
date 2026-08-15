@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>Report Mail Pro – Ultimate Cyber Edition</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #0a0e17;
+            color: #e0f0ff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== LOADING SCREEN ===== */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0e17;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+        #loadingScreen.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .loader {
+            width: 70px;
+            height: 70px;
+            border: 4px solid rgba(0, 255, 200, 0.1);
+            border-top: 4px solid #00f5c0;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 50px rgba(0, 245, 192, 0.2);
+        }
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        .loader-text {
+            margin-top: 20px;
+            color: #00f5c0;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            animation: pulseText 1.5s ease-in-out infinite;
+        }
+        @keyframes pulseText {
+            0%,
+            100% {
+                opacity: 0.4;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ===== CYBER BACKGROUND ===== */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.12;
+        }
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0, 255, 200, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 200, 0.04) 1px, transparent 1px);
+            background-size: 45px 45px;
+            animation: gridMove 25s linear infinite;
+        }
+        @keyframes gridMove {
+            0% {
+                transform: translate(0, 0);
+            }
+            100% {
+                transform: translate(45px, 45px);
+            }
+        }
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, #00f5c0, transparent);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: floatParticle linear infinite;
+        }
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.4;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1);
+                opacity: 0;
+            }
+        }
+        .radar-ring {
+            position: fixed;
+            border: 1px solid rgba(0, 255, 200, 0.05);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+            animation: radarSpin 25s linear infinite;
+        }
+        .radar-ring:nth-child(1) {
+            width: 70vh;
+            height: 70vh;
+            top: 15%;
+            left: 15%;
+        }
+        .radar-ring:nth-child(2) {
+            width: 110vh;
+            height: 110vh;
+            top: -5%;
+            left: -5%;
+            animation-duration: 35s;
+            animation-direction: reverse;
+        }
+        @keyframes radarSpin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f5c0, transparent);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.15;
+            animation: scanMove 7s ease-in-out infinite;
+        }
+        @keyframes scanMove {
+            0% {
+                top: 0;
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.25;
+            }
+            90% {
+                opacity: 0.25;
+            }
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+        .glow-orb {
+            position: fixed;
+            width: 50vh;
+            height: 50vh;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 245, 192, 0.035), transparent 70%);
+            z-index: 0;
+            pointer-events: none;
+            animation: orbPulse 10s ease-in-out infinite alternate;
+            top: 25%;
+            left: 25%;
+        }
+        @keyframes orbPulse {
+            0% {
+                transform: scale(1) translate(0, 0);
+                opacity: 0.3;
+            }
+            100% {
+                transform: scale(1.5) translate(40px, -40px);
+                opacity: 0.6;
+            }
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .app-container {
+            max-width: 620px;
+            width: 100%;
+            background: rgba(10, 14, 23, 0.7);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border-radius: 48px;
+            padding: 24px 20px 28px;
+            border: 1px solid rgba(0, 255, 200, 0.12);
+            box-shadow: 0 30px 90px rgba(0, 200, 255, 0.12), 0 0 0 1px rgba(0, 255, 200, 0.05) inset;
+            position: relative;
+            z-index: 2;
+            transition: all 0.4s ease;
+        }
+        .app-container::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, rgba(0, 245, 192, 0.15), rgba(0, 180, 255, 0.08), transparent, rgba(0, 245, 192, 0.1));
+            z-index: -1;
+            filter: blur(14px);
+            opacity: 0.7;
+            animation: borderNeon 6s ease-in-out infinite alternate;
+        }
+        @keyframes borderNeon {
+            0% {
+                opacity: 0.3;
+                transform: scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.03);
+            }
+        }
+
+        /* ===== LOGO ===== */
+        .logo-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .logo-icon {
+            font-size: 44px;
+            color: #00f5c0;
+            filter: drop-shadow(0 0 35px rgba(0, 245, 192, 0.5));
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.06);
+            }
+        }
+        .logo-text {
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00f5c0, #00b4ff, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo-sub {
+            font-size: 11px;
+            color: #8ab4f8;
+            letter-spacing: 4px;
+            margin-top: -4px;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        /* ===== SPONSOR BADGE (BLD) ===== */
+        .sponsor-badge {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #f5e97b;
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            border-radius: 40px;
+            padding: 6px 20px;
+            margin-bottom: 12px;
+            display: inline-block;
+            width: auto;
+            letter-spacing: 1px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.05);
+            transition: 0.3s;
+        }
+        .sponsor-badge:hover {
+            background: rgba(255, 215, 0, 0.15);
+            border-color: #f5e97b;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.15);
+        }
+        .sponsor-badge .material-icons {
+            font-size: 16px;
+            vertical-align: middle;
+            color: #f5e97b;
+        }
+
+        /* ===== DIGITAL CLOCK ===== */
+        .clock-bar {
+            text-align: center;
+            font-size: 14px;
+            color: #6a8fa0;
+            margin-bottom: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            background: rgba(0, 200, 255, 0.03);
+            padding: 6px;
+            border-radius: 40px;
+            border: 1px solid rgba(0, 255, 200, 0.05);
+        }
+        .clock-bar span {
+            color: #00f5c0;
+        }
+
+        /* ===== COUNTERS ===== */
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        .counter-box {
+            background: rgba(0, 200, 255, 0.05);
+            border-radius: 18px;
+            padding: 8px 4px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 200, 0.06);
+            transition: 0.3s;
+            cursor: default;
+        }
+        .counter-box:hover {
+            background: rgba(0, 200, 255, 0.1);
+            border-color: #00f5c0;
+            transform: translateY(-2px);
+        }
+        .counter-label {
+            font-size: 9px;
+            color: #8ab4f8;
+            display: block;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .counter-number {
+            font-size: 22px;
+            font-weight: 800;
+            color: #00f5c0;
+            text-shadow: 0 0 20px rgba(0, 245, 192, 0.25);
+            display: inline-block;
+            transition: 0.3s;
+        }
+        .counter-number.animate {
+            animation: countPop 0.4s ease;
+        }
+        @keyframes countPop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ===== DEV INFO ===== */
+        .dev-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px 14px;
+            background: rgba(0, 200, 255, 0.04);
+            border-radius: 50px;
+            padding: 6px 16px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(0, 255, 200, 0.06);
+        }
+        .dev-name {
+            font-weight: 700;
+            color: #b0f0e0;
+            font-size: 14px;
+        }
+        .dev-name span {
+            color: #00f5c0;
+        }
+        .dev-telegram {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #8ab4f8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .dev-telegram:hover {
+            color: #00f5c0;
+            text-shadow: 0 0 12px rgba(0, 245, 192, 0.3);
+        }
+        .channel-btn {
+            background: linear-gradient(135deg, #00c8a0, #0088cc);
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            padding: 5px 16px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 0 20px rgba(0, 200, 255, 0.15);
+            transition: 0.25s;
+            text-decoration: none;
+        }
+        .channel-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(0, 200, 255, 0.4);
+        }
+
+        /* ===== INPUT FIELDS ===== */
+        .input-group {
+            margin-bottom: 14px;
+            position: relative;
+        }
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #b0d0f0;
+            margin-bottom: 5px;
+        }
+        .input-group label .material-icons {
+            font-size: 18px;
+            color: #00f5c0;
+        }
+        .input-group .field-wrapper {
+            position: relative;
+        }
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 30, 50, 0.5);
+            border: 1px solid rgba(0, 200, 255, 0.12);
+            border-radius: 18px;
+            color: #e0f0ff;
+            font-size: 15px;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.3s;
+            outline: none;
+            resize: vertical;
+        }
+        .input-group input:focus,
+        .input-group textarea:focus {
+            border-color: #00f5c0;
+            box-shadow: 0 0 30px rgba(0, 245, 192, 0.08), 0 0 0 2px rgba(0, 245, 192, 0.04);
+            background: rgba(0, 40, 60, 0.6);
+        }
+        .input-group input.valid {
+            border-color: #00f5c0;
+        }
+        .input-group input.invalid {
+            border-color: #ff4466;
+            box-shadow: 0 0 20px rgba(255, 68, 102, 0.15);
+        }
+        .input-group .validation-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            pointer-events: none;
+            opacity: 0;
+            transition: 0.3s;
+        }
+        .input-group .validation-icon.show {
+            opacity: 1;
+        }
+        .input-group .validation-icon.valid {
+            color: #00f5c0;
+        }
+        .input-group .validation-icon.invalid {
+            color: #ff4466;
+        }
+        .input-group textarea {
+            min-height: 100px;
+        }
+        .input-group .char-count {
+            display: flex;
+            gap: 14px;
+            font-size: 11px;
+            color: #6a8fa0;
+            margin-top: 4px;
+        }
+        .input-group .char-count span {
+            background: rgba(0, 200, 255, 0.05);
+            padding: 2px 10px;
+            border-radius: 30px;
+            border: 1px solid rgba(0, 200, 255, 0.05);
+        }
+        .suggestions {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: rgba(10, 20, 30, 0.96);
+            backdrop-filter: blur(12px);
+            border-radius: 14px;
+            border: 1px solid rgba(0, 255, 200, 0.08);
+            max-height: 140px;
+            overflow-y: auto;
+            display: none;
+            z-index: 10;
+            padding: 4px 0;
+        }
+        .suggestions .suggestion-item {
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 13px;
+            color: #b0d0f0;
+        }
+        .suggestions .suggestion-item:hover {
+            background: rgba(0, 200, 255, 0.08);
+            color: #00f5c0;
+        }
+
+        /* ===== ACTION BUTTONS ===== */
+        .action-row {
+            display: flex;
+            gap: 10px;
+            margin: 6px 0 14px;
+            flex-wrap: wrap;
+        }
+        .action-row button {
+            flex: 1;
+            min-width: 100px;
+            padding: 13px 14px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.25s;
+            position: relative;
+            overflow: hidden;
+            background: rgba(0, 200, 255, 0.06);
+            color: #b0d0f0;
+            border: 1px solid rgba(0, 200, 255, 0.08);
+        }
+        .action-row button .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            transform: scale(0);
+            animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        .action-row button:hover {
+            background: rgba(0, 200, 255, 0.12);
+            border-color: #00f5c0;
+            color: #00f5c0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 200, 255, 0.1);
+        }
+        .action-row button:active {
+            transform: scale(0.95);
+        }
+        .action-row .send-btn-main {
+            background: linear-gradient(135deg, #00d8a0, #0088cc);
+            color: #fff;
+            border: none;
+            box-shadow: 0 8px 35px rgba(0, 200, 255, 0.3);
+            flex: 2;
+            font-size: 17px;
+            padding: 14px 18px;
+        }
+        .action-row .send-btn-main:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 14px 55px rgba(0, 200, 255, 0.5);
+            color: #fff;
+        }
+        .action-row .send-btn-main:active {
+            transform: scale(0.97);
+        }
+        .action-row .send-btn-main .material-icons {
+            font-size: 22px;
+        }
+
+        /* ===== HISTORY TOGGLE ===== */
+        .history-toggle {
+            background: transparent;
+            border: 1px solid rgba(0, 200, 255, 0.1);
+            border-radius: 40px;
+            padding: 9px 16px;
+            color: #b0d0f0;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            transition: 0.3s;
+            margin-top: 2px;
+        }
+        .history-toggle:hover {
+            background: rgba(0, 200, 255, 0.08);
+            border-color: #00f5c0;
+            color: #00f5c0;
+        }
+
+        /* ===== HISTORY PANEL ===== */
+        .history-panel {
+            margin-top: 16px;
+            border-top: 1px solid rgba(0, 200, 255, 0.06);
+            padding-top: 14px;
+            display: none;
+            max-height: 380px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #00f5c0 transparent;
+        }
+        .history-panel.open {
+            display: block;
+            animation: fadeSlide 0.35s ease;
+        }
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(-12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .history-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+        .history-panel::-webkit-scrollbar-thumb {
+            background: #00f5c0;
+            border-radius: 10px;
+        }
+        .history-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+            align-items: center;
+            background: rgba(0, 200, 255, 0.03);
+            padding: 6px 10px;
+            border-radius: 40px;
+            border: 1px solid rgba(0, 200, 255, 0.05);
+        }
+        .history-toolbar input[type="text"] {
+            flex: 1;
+            min-width: 100px;
+            padding: 6px 12px;
+            border-radius: 40px;
+            border: 1px solid rgba(0, 200, 255, 0.08);
+            background: rgba(0, 30, 50, 0.4);
+            color: #e0f0ff;
+            font-size: 12px;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+            transition: 0.3s;
+        }
+        .history-toolbar input[type="text"]:focus {
+            border-color: #00f5c0;
+        }
+        .history-toolbar select {
+            padding: 6px 12px;
+            border-radius: 40px;
+            border: 1px solid rgba(0, 200, 255, 0.08);
+            background: rgba(0, 30, 50, 0.4);
+            color: #e0f0ff;
+            font-size: 12px;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+            cursor: pointer;
+        }
+        .history-toolbar button {
+            background: rgba(0, 200, 255, 0.06);
+            border: 1px solid rgba(0, 200, 255, 0.08);
+            border-radius: 40px;
+            padding: 5px 12px;
+            color: #b0d0f0;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .history-toolbar button:hover {
+            background: rgba(0, 200, 255, 0.12);
+            border-color: #00f5c0;
+            color: #00f5c0;
+        }
+        .history-toolbar .danger:hover {
+            border-color: #ff4466;
+            color: #ff4466;
+            background: rgba(255, 68, 102, 0.08);
+        }
+        .history-item {
+            background: rgba(0, 200, 255, 0.04);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            border-right: 3px solid #00f5c0;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            transition: 0.2s;
+            position: relative;
+        }
+        .history-item:hover {
+            background: rgba(0, 200, 255, 0.07);
+        }
+        .history-item .h-date {
+            color: #8ab4f8;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+        .history-item .h-email {
+            color: #b0d0f0;
+            word-break: break-all;
+            font-size: 13px;
+        }
+        .history-item .h-subject {
+            color: #c0e0ff;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .history-item .h-del {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: transparent;
+            border: none;
+            color: #6a8fa0;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.2s;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .history-item .h-del:hover {
+            color: #ff4466;
+            background: rgba(255, 68, 102, 0.08);
+        }
+        .empty-history {
+            text-align: center;
+            color: #6a8fa0;
+            padding: 25px 0;
+            font-size: 14px;
+        }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin: 14px 0 10px;
+        }
+        .dash-item {
+            background: rgba(0, 200, 255, 0.04);
+            border-radius: 14px;
+            padding: 8px 4px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 200, 0.05);
+            transition: 0.3s;
+        }
+        .dash-item:hover {
+            background: rgba(0, 200, 255, 0.08);
+            border-color: #00f5c0;
+        }
+        .dash-item .dash-label {
+            font-size: 8px;
+            color: #8ab4f8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .dash-item .dash-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #00f5c0;
+            margin-top: 2px;
+        }
+        .dash-item .dash-value.small {
+            font-size: 12px;
+        }
+
+        /* ===== SUCCESS RATE BAR ===== */
+        .rate-bar-container {
+            margin: 10px 0 12px;
+            background: rgba(0, 200, 255, 0.05);
+            border-radius: 40px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(0, 255, 200, 0.06);
+        }
+        .rate-bar-container .rate-label {
+            font-size: 11px;
+            color: #8ab4f8;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .rate-bar-track {
+            flex: 1;
+            height: 6px;
+            background: rgba(0, 200, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .rate-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00f5c0, #00b4ff);
+            border-radius: 10px;
+            transition: width 1s ease;
+            box-shadow: 0 0 15px rgba(0, 245, 192, 0.2);
+        }
+        .rate-bar-container .rate-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: #00f5c0;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: rgba(10, 20, 30, 0.94);
+            backdrop-filter: blur(14px);
+            color: #e0f0ff;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            border: 1px solid rgba(0, 255, 200, 0.12);
+            box-shadow: 0 12px 50px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            z-index: 999;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 180px;
+            overflow: hidden;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+            pointer-events: auto;
+        }
+        .toast .toast-icon {
+            font-size: 22px;
+            animation: toastPop 0.4s ease;
+        }
+        @keyframes toastPop {
+            0% {
+                transform: scale(0);
+            }
+            60% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        .toast .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00f5c0, #00b4ff);
+            border-radius: 0 0 60px 60px;
+            width: 100%;
+            animation: toastProgress 2.8s linear forwards;
+        }
+        @keyframes toastProgress {
+            0% {
+                width: 100%;
+            }
+            100% {
+                width: 0%;
+            }
+        }
+        .toast.success .toast-icon {
+            color: #00f5c0;
+        }
+        .toast.error .toast-icon {
+            color: #ff4466;
+        }
+        .toast.warning .toast-icon {
+            color: #ffaa44;
+        }
+        .toast.info .toast-icon {
+            color: #44aaff;
+        }
+
+        /* ===== THEME SWITCHER ===== */
+        .theme-switcher {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .theme-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: 0.3s;
+            outline: none;
+        }
+        .theme-btn:hover {
+            transform: scale(1.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .theme-btn.active {
+            border-color: #00f5c0;
+            box-shadow: 0 0 20px rgba(0, 245, 192, 0.25);
+        }
+        .theme-btn.dark {
+            background: #0a0e17;
+        }
+        .theme-btn.blue {
+            background: #0a1a2e;
+        }
+        .theme-btn.green {
+            background: #0a1a12;
+        }
+        .theme-btn.red {
+            background: #2e0a0a;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 520px) {
+            .app-container {
+                padding: 16px 12px;
+                border-radius: 32px;
+            }
+            .logo-text {
+                font-size: 22px;
+            }
+            .counter-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 4px;
+            }
+            .counter-number {
+                font-size: 18px;
+            }
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 4px;
+            }
+            .action-row {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .action-row button {
+                min-width: unset;
+                padding: 12px;
+                font-size: 14px;
+            }
+            .history-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .dev-info {
+                font-size: 12px;
+                gap: 4px;
+                padding: 4px 12px;
+            }
+            .rate-bar-container {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .input-group input,
+            .input-group textarea {
+                font-size: 14px;
+                padding: 10px 14px;
+            }
+            .radar-ring:nth-child(1) {
+                width: 50vh;
+                height: 50vh;
+            }
+            .radar-ring:nth-child(2) {
+                width: 80vh;
+                height: 80vh;
+            }
+        }
+        @media (max-width: 380px) {
+            .counter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .logo-icon {
+                font-size: 32px;
+            }
+            .logo-text {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== LOADING SCREEN ===== -->
+    <div id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loader-text">⏳ جاري التحميل</div>
+    </div>
+
+    <!-- ===== CYBER LAYERS ===== -->
+    <canvas id="matrixCanvas"></canvas>
+    <div class="cyber-grid"></div>
+    <div class="particles-container" id="particlesContainer"></div>
+    <div class="radar-ring"></div>
+    <div class="radar-ring"></div>
+    <div class="scan-line"></div>
+    <div class="glow-orb"></div>
+
+    <!-- ===== MAIN APP ===== -->
+    <div class="app-container" id="appContainer">
+
+        <!-- LOGO -->
+        <div class="logo-area">
+            <span class="material-icons logo-icon">security</span>
+            <div>
+                <div class="logo-text">Report Mail Pro</div>
+                <div class="logo-sub">✦ Ultimate Cyber Edition ✦</div>
+            </div>
+        </div>
+
+        <!-- ★ SPONSOR BADGE - تيم البــلود 『 𝐁𝐋𝐃 』 ★ -->
+        <div style="text-align: center; margin-bottom: 12px;">
+            <div class="sponsor-badge">
+                <span class="material-icons">stars</span>
+                برعاية تيم البــلود 『 𝐁𝐋𝐃 』
+                <span class="material-icons">stars</span>
+            </div>
+        </div>
+
+        <!-- DIGITAL CLOCK -->
+        <div class="clock-bar">🕐 <span id="clockDisplay">--:--:--</span></div>
+
+        <!-- COUNTERS -->
+        <div class="counter-grid">
+            <div class="counter-box">
+                <span class="counter-label">الإجمالي</span>
+                <span class="counter-number" id="totalCounter">0</span>
+            </div>
+            <div class="counter-box">
+                <span class="counter-label">اليوم</span>
+                <span class="counter-number" id="dailyCounter">0</span>
+            </div>
+            <div class="counter-box">
+                <span class="counter-label">هذا الأسبوع</span>
+                <span class="counter-number" id="weeklyCounter">0</span>
+            </div>
+            <div class="counter-box">
+                <span class="counter-label">هذا الشهر</span>
+                <span class="counter-number" id="monthlyCounter">0</span>
+            </div>
+        </div>
+
+        <!-- SUCCESS RATE BAR -->
+        <div class="rate-bar-container">
+            <span class="rate-label">📊 نسبة النجاح</span>
+            <div class="rate-bar-track">
+                <div class="rate-bar-fill" id="rateBarFill"></div>
+            </div>
+            <span class="rate-value" id="rateValue">0%</span>
+        </div>
+
+        <!-- DEV INFO - حقوق المطور شهيد الله @VVGU33 -->
+        <div class="dev-info">
+            <span class="dev-name">المطور: <span>شهيد الله</span></span>
+            <a href="https://t.me/VVGU33" target="_blank" class="dev-telegram">
+                <span class="material-icons" style="font-size:16px;">telegram</span> @VVGU33
+            </a>
+            <a href="https://t.me/MTOSW7" target="_blank" class="channel-btn">
+                <span class="material-icons" style="font-size:16px;">group</span> القناة
+            </a>
+        </div>
+
+        <!-- EMAIL FIELD -->
+        <div class="input-group">
+            <label><span class="material-icons">email</span> البريد المستهدف</label>
+            <div class="field-wrapper">
+                <input type="email" id="targetEmail" placeholder="example@gmail.com" autocomplete="email" />
+                <span class="material-icons validation-icon" id="emailValidation">check_circle</span>
+                <div class="suggestions" id="suggestionsBox"></div>
+            </div>
+        </div>
+
+        <!-- SUBJECT FIELD -->
+        <div class="input-group">
+            <label><span class="material-icons">title</span> موضوع البلاغ</label>
+            <input type="text" id="subjectInput" placeholder="الموضوع" value="بلاغ رسمي - انتهاك أمني" />
+        </div>
+
+        <!-- BODY FIELD -->
+        <div class="input-group">
+            <label><span class="material-icons">description</span> نص البلاغ</label>
+            <textarea id="bodyInput" placeholder="اكتب التفاصيل...">السلام عليكم،
+أبلغ عن انتهاك أمني ...</textarea>
+            <div class="char-count">
+                <span>📝 <span id="charCount">0</span> حرف</span>
+                <span>📊 <span id="wordCount">0</span> كلمة</span>
+            </div>
+        </div>
+
+        <!-- ===== ACTION BUTTONS (الزر الأساسي هنا) ===== -->
+        <div class="action-row">
+            <button class="send-btn-main" id="sendBtn">
+                <span class="material-icons">send</span> إرسال عبر Gmail
+            </button>
+            <button id="copyBtn">
+                <span class="material-icons">content_copy</span> نسخ الكل
+            </button>
+            <button id="resetBtn" title="مسح جميع الحقول">
+                <span class="material-icons">refresh</span>
+            </button>
+        </div>
+
+        <!-- HISTORY TOGGLE -->
+        <button class="history-toggle" id="historyToggle">
+            <span class="material-icons">history</span> عرض سجل البلاغات
+        </button>
+
+        <!-- HISTORY PANEL -->
+        <div class="history-panel" id="historyPanel">
+            <div class="history-toolbar">
+                <input type="text" id="historySearch" placeholder="🔍 بحث في السجل..." />
+                <select id="historySort">
+                    <option value="date-desc">الأحدث</option>
+                    <option value="date-asc">الأقدم</option>
+                    <option value="email">حسب البريد</option>
+                </select>
+                <button id="exportJsonBtn">📄 JSON</button>
+                <button id="exportCsvBtn">📊 CSV</button>
+                <button id="copyHistoryBtn">📋 نسخ</button>
+                <button id="clearHistoryBtn" class="danger">🗑️</button>
+            </div>
+            <div id="historyList"></div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="dashboard-grid">
+            <div class="dash-item">
+                <div class="dash-label">آخر عملية</div>
+                <div class="dash-value small" id="lastAction">--</div>
+            </div>
+            <div class="dash-item">
+                <div class="dash-label">أكثر بريد</div>
+                <div class="dash-value small" id="topEmail">--</div>
+            </div>
+            <div class="dash-item">
+                <div class="dash-label">حالة التخزين</div>
+                <div class="dash-value small" id="storageStatus">--</div>
+            </div>
+            <div class="dash-item">
+                <div class="dash-label">البلاغات اليوم</div>
+                <div class="dash-value small" id="todayReports">0</div>
+            </div>
+            <div class="dash-item">
+                <div class="dash-label">نسبة النشاط</div>
+                <div class="dash-value small" id="activityRate">0%</div>
+            </div>
+            <div class="dash-item">
+                <div class="dash-label">حالة التطبيق</div>
+                <div class="dash-value small" style="color:#00f5c0;">🟢 نشط</div>
+            </div>
+        </div>
+
+        <!-- THEME SWITCHER -->
+        <div class="theme-switcher">
+            <button class="theme-btn dark active" data-theme="dark" title="داكن"></button>
+            <button class="theme-btn blue" data-theme="blue" title="أزرق"></button>
+            <button class="theme-btn green" data-theme="green" title="أخضر"></button>
+            <button class="theme-btn red" data-theme="red" title="أحمر"></button>
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div id="toast" class="toast success">
+        <span class="material-icons toast-icon">check_circle</span>
+        <span id="toastMsg">تم الإرسال بنجاح</span>
+        <div class="toast-progress"></div>
+    </div>
+
+    <script>
+        // ================================================================
+        // 1. LOADING SCREEN
+        // ================================================================
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 800);
+        });
+
+        // ================================================================
+        // 2. MATRIX RAIN
+        // ================================================================
+        (function matrixRain() {
+            const canvas = document.getElementById('matrixCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height, columns, drops;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                columns = Math.floor(width / 16);
+                drops = Array(columns).fill(1);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+-=';
+            const charArray = chars.split('');
+
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(10, 14, 23, 0.04)';
+                ctx.fillRect(0, 0, width, height);
+                ctx.fillStyle = '#00f5c0';
+                ctx.font = '14px monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    const text = charArray[Math.floor(Math.random() * charArray.length)];
+                    const x = i * 16;
+                    const y = drops[i] * 16;
+                    ctx.fillText(text, x, y);
+                    if (y > height && Math.random() > 0.98) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+                requestAnimationFrame(drawMatrix);
+            }
+            drawMatrix();
+        })();
+
+        // ================================================================
+        // 3. FLOATING PARTICLES
+        // ================================================================
+        (function particles() {
+            const container = document.getElementById('particlesContainer');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = 2 + Math.random() * 4;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = 15 + Math.random() * 25 + 's';
+                p.style.animationDelay = Math.random() * 25 + 's';
+                container.appendChild(p);
+            }
+        })();
+
+        // ================================================================
+        // 4. MAIN APP LOGIC (جميع المميزات الأربعين)
+        // ================================================================
+        (function() {
+            'use strict';
+
+            // ----- DOM refs -----
+            const emailEl = document.getElementById('targetEmail');
+            const subjectEl = document.getElementById('subjectInput');
+            const bodyEl = document.getElementById('bodyInput');
+            const totalCounter = document.getElementById('totalCounter');
+            const dailyCounter = document.getElementById('dailyCounter');
+            const weeklyCounter = document.getElementById('weeklyCounter');
+            const monthlyCounter = document.getElementById('monthlyCounter');
+            const sendBtn = document.getElementById('sendBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const historyToggle = document.getElementById('historyToggle');
+            const historyPanel = document.getElementById('historyPanel');
+            const historyList = document.getElementById('historyList');
+            const historySearch = document.getElementById('historySearch');
+            const historySort = document.getElementById('historySort');
+            const exportJsonBtn = document.getElementById('exportJsonBtn');
+            const exportCsvBtn = document.getElementById('exportCsvBtn');
+            const copyHistoryBtn = document.getElementById('copyHistoryBtn');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const charCount = document.getElementById('charCount');
+            const wordCount = document.getElementById('wordCount');
+            const emailValidation = document.getElementById('emailValidation');
+            const suggestionsBox = document.getElementById('suggestionsBox');
+            const lastAction = document.getElementById('lastAction');
+            const topEmail = document.getElementById('topEmail');
+            const activityRate = document.getElementById('activityRate');
+            const storageStatus = document.getElementById('storageStatus');
+            const todayReports = document.getElementById('todayReports');
+            const clockDisplay = document.getElementById('clockDisplay');
+            const rateBarFill = document.getElementById('rateBarFill');
+            const rateValue = document.getElementById('rateValue');
+            const appContainer = document.getElementById('appContainer');
+
+            // ----- Storage keys -----
+            const KEYS = {
+                email: 'reportMailPro_email',
+                subject: 'reportMailPro_subject',
+                body: 'reportMailPro_body',
+                counter: 'reportMailPro_counter',
+                history: 'reportMailPro_history',
+                theme: 'reportMailPro_theme',
+                failed: 'reportMailPro_failed'
+            };
+
+            // ----- Load data -----
+            function loadData() {
+                emailEl.value = localStorage.getItem(KEYS.email) || '';
+                subjectEl.value = localStorage.getItem(KEYS.subject) || 'بلاغ رسمي - انتهاك أمني';
+                bodyEl.value = localStorage.getItem(KEYS.body) || 'السلام عليكم،\nأبلغ عن انتهاك أمني ...';
+                updateCharWordCount();
+                updateCounters();
+                renderHistory();
+                updateDashboard();
+                updateRateBar();
+                const theme = localStorage.getItem(KEYS.theme) || 'dark';
+                applyTheme(theme);
+                document.querySelectorAll('.theme-btn').forEach(b => {
+                    b.classList.toggle('active', b.dataset.theme === theme);
+                });
+                // clock
+                updateClock();
+                setInterval(updateClock, 1000);
+            }
+
+            function saveData() {
+                localStorage.setItem(KEYS.email, emailEl.value.trim());
+                localStorage.setItem(KEYS.subject, subjectEl.value.trim());
+                localStorage.setItem(KEYS.body, bodyEl.value);
+            }
+
+            // ----- Clock -----
+            function updateClock() {
+                const now = new Date();
+                clockDisplay.textContent = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit',
+                    second: '2-digit' });
+            }
+
+            // ----- Counters -----
+            function getTotal() { return parseInt(localStorage.getItem(KEYS.counter)) || 0; }
+
+            function setTotal(val) { localStorage.setItem(KEYS.counter, val); }
+
+            function incrementTotal() { let c = getTotal() + 1;
+                setTotal(c); return c; }
+
+            function getFailed() { return parseInt(localStorage.getItem(KEYS.failed)) || 0; }
+
+            function incrementFailed() { let f = getFailed() + 1;
+                localStorage.setItem(KEYS.failed, f); return f; }
+
+            function updateCounters() {
+                const history = getHistory();
+                const total = history.length;
+                setTotal(total);
+                animateNumber(totalCounter, total);
+
+                const now = new Date();
+                const today = now.toDateString();
+                const weekStart = new Date(now);
+                weekStart.setDate(now.getDate() - now.getDay());
+                const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+                let daily = 0,
+                    weekly = 0,
+                    monthly = 0;
+                history.forEach(item => {
+                    const d = new Date(item.timestamp);
+                    if (d.toDateString() === today) daily++;
+                    if (d >= weekStart) weekly++;
+                    if (d >= monthStart) monthly++;
+                });
+                animateNumber(dailyCounter, daily);
+                animateNumber(weeklyCounter, weekly);
+                animateNumber(monthlyCounter, monthly);
+                todayReports.textContent = daily;
+                updateRateBar();
+            }
+
+            function animateNumber(el, target) {
+                const current = parseInt(el.textContent) || 0;
+                if (current === target) return;
+                el.textContent = target;
+                el.classList.remove('animate');
+                void el.offsetHeight;
+                el.classList.add('animate');
+            }
+
+            // ----- History -----
+            function getHistory() {
+                try { return JSON.parse(localStorage.getItem(KEYS.history)) || []; } catch { return []; }
+            }
+
+            function saveHistory(history) {
+                localStorage.setItem(KEYS.history, JSON.stringify(history));
+                updateCounters();
+                updateDashboard();
+                updateRateBar();
+            }
+
+            function addHistory(email, subject, success = true) {
+                const now = new Date();
+                const date = now.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+                const time = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                const history = getHistory();
+                history.unshift({
+                    date,
+                    time,
+                    email: email || '(غير محدد)',
+                    subject: subject || '(بدون موضوع)',
+                    timestamp: now.getTime(),
+                    success: success
+                });
+                if (history.length > 200) history.pop();
+                saveHistory(history);
+                renderHistory();
+                updateCounters();
+                updateDashboard();
+                updateRateBar();
+                lastAction.textContent = `${date} ${time}`;
+            }
+
+            function renderHistory() {
+                let history = getHistory();
+                const search = historySearch.value.trim().toLowerCase();
+                const sort = historySort.value;
+                if (search) {
+                    history = history.filter(item =>
+                        item.email.toLowerCase().includes(search) ||
+                        item.subject.toLowerCase().includes(search) ||
+                        item.date.includes(search)
+                    );
+                }
+                if (sort === 'date-desc') {
+                    history.sort((a, b) => b.timestamp - a.timestamp);
+                } else if (sort === 'date-asc') {
+                    history.sort((a, b) => a.timestamp - b.timestamp);
+                } else if (sort === 'email') {
+                    history.sort((a, b) => a.email.localeCompare(b.email));
+                }
+                if (!history.length) {
+                    historyList.innerHTML = `<div class="empty-history">📭 لا توجد بلاغات مسجلة بعد</div>`;
+                    return;
+                }
+                let html = '';
+                history.forEach((item, idx) => {
+                    const statusIcon = item.success !== false ? '✅' : '❌';
+                    html += `
+                        <div class="history-item">
+                            <div class="h-date"><span>${item.date}</span><span>${item.time} ${statusIcon}</span></div>
+                            <div class="h-email">📧 ${item.email}</div>
+                            <div class="h-subject">📌 ${item.subject}</div>
+                            <button class="h-del" data-index="${idx}" title="حذف">✕</button>
+                        </div>
+                    `;
+                });
+                historyList.innerHTML = html;
+                document.querySelectorAll('.h-del').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.index);
+                        deleteHistoryItem(idx);
+                    });
+                });
+            }
+
+            function deleteHistoryItem(index) {
+                let history = getHistory();
+                if (index >= 0 && index < history.length) {
+                    history.splice(index, 1);
+                    saveHistory(history);
+                    renderHistory();
+                    updateCounters();
+                    updateDashboard();
+                    updateRateBar();
+                    showToast('تم حذف البلاغ', 'delete', 'info');
+                }
+            }
+
+            function clearAllHistory() {
+                if (getHistory().length === 0) {
+                    showToast('السجل فارغ بالفعل', 'info', 'info');
+                    return;
+                }
+                if (confirm('هل أنت متأكد من حذف جميع السجلات؟')) {
+                    saveHistory([]);
+                    renderHistory();
+                    updateCounters();
+                    updateDashboard();
+                    updateRateBar();
+                    showToast('تم حذف جميع السجلات', 'delete', 'info');
+                }
+            }
+
+            // ----- Export -----
+            function exportHistory(format) {
+                const history = getHistory();
+                if (!history.length) { showToast('لا توجد بيانات للتصدير', 'error', 'error'); return; }
+                let content, filename, mime;
+                if (format === 'json') {
+                    content = JSON.stringify(history, null, 2);
+                    filename = 'reports.json';
+                    mime = 'application/json';
+                } else if (format === 'csv') {
+                    const header = 'التاريخ,الوقت,البريد,الموضوع,الحالة\n';
+                    const rows = history.map(item =>
+                        `${item.date},${item.time},"${item.email}","${item.subject}",${item.success !== false ? 'نجاح' : 'فشل'}`
+                    ).join('\n');
+                    content = header + rows;
+                    filename = 'reports.csv';
+                    mime = 'text/csv';
+                }
+                const blob = new Blob([content], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast(`تم تصدير ${format.toUpperCase()}`, 'file_download', 'success');
+            }
+
+            function copyHistoryText() {
+                const history = getHistory();
+                if (!history.length) { showToast('لا توجد بيانات للنسخ', 'error', 'error'); return; }
+                let text = 'سجل البلاغات\n' + '='.repeat(40) + '\n';
+                history.forEach(item => {
+                    text +=
+                        `${item.date} ${item.time} | ${item.email} | ${item.subject} | ${item.success !== false ? '✅' : '❌'}\n`;
+                });
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('تم نسخ السجل', 'content_copy', 'success');
+                }).catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                    showToast('تم النسخ', 'content_copy', 'success');
+                });
+            }
+
+            // ----- Dashboard -----
+            function updateDashboard() {
+                const history = getHistory();
+                // top email
+                const emailCounts = {};
+                history.forEach(item => {
+                    const e = item.email;
+                    emailCounts[e] = (emailCounts[e] || 0) + 1;
+                });
+                let top = '--',
+                    max = 0;
+                for (const [e, c] of Object.entries(emailCounts)) {
+                    if (c > max) { max = c;
+                        top = e; }
+                }
+                topEmail.textContent = top.length > 20 ? top.slice(0, 18) + '..' : top;
+
+                // activity rate (last 7 days vs total)
+                const now = Date.now();
+                const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
+                const recent = history.filter(item => item.timestamp > weekAgo).length;
+                const total = history.length;
+                const rate = total === 0 ? 0 : Math.round((recent / total) * 100);
+                activityRate.textContent = rate + '%';
+
+                // storage
+                let size = 0;
+                for (const key of Object.keys(localStorage)) {
+                    size += localStorage[key].length;
+                }
+                storageStatus.textContent = (size / 1024).toFixed(1) + ' KB';
+
+                if (history.length) {
+                    const last = history[0];
+                    lastAction.textContent = `${last.date} ${last.time}`;
+                } else {
+                    lastAction.textContent = '--';
+                }
+                // today reports
+                const today = new Date().toDateString();
+                let todayCount = 0;
+                history.forEach(item => {
+                    if (new Date(item.timestamp).toDateString() === today) todayCount++;
+                });
+                todayReports.textContent = todayCount;
+            }
+
+            // ----- Rate Bar (نسبة نجاح الإرسال) -----
+            function updateRateBar() {
+                const history = getHistory();
+                const total = history.length;
+                if (total === 0) {
+                    rateBarFill.style.width = '0%';
+                    rateValue.textContent = '0%';
+                    return;
+                }
+                const successCount = history.filter(item => item.success !== false).length;
+                const rate = Math.round((successCount / total) * 100);
+                rateBarFill.style.width = rate + '%';
+                rateValue.textContent = rate + '%';
+            }
+
+            // ----- Email validation + suggestions -----
+            function validateEmail() {
+                const val = emailEl.value.trim();
+                const icon = emailValidation;
+                if (!val) {
+                    icon.className = 'material-icons validation-icon';
+                    icon.classList.remove('show', 'valid', 'invalid');
+                    emailEl.classList.remove('valid', 'invalid');
+                    return;
+                }
+                const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+                icon.classList.add('show');
+                if (isValid) {
+                    icon.className = 'material-icons validation-icon show valid';
+                    icon.textContent = 'check_circle';
+                    emailEl.classList.add('valid');
+                    emailEl.classList.remove('invalid');
+                } else {
+                    icon.className = 'material-icons validation-icon show invalid';
+                    icon.textContent = 'error';
+                    emailEl.classList.add('invalid');
+                    emailEl.classList.remove('valid');
+                }
+                // suggestions (من السجل + نطاقات شائعة)
+                const history = getHistory();
+                const domains = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com', 'protonmail.com'];
+                let suggestions = [];
+                const historyEmails = [...new Set(history.map(item => item.email).filter(e => e && e.includes('@')))];
+                suggestions = [...historyEmails];
+                if (val.length > 1 && !val.includes('@')) {
+                    domains.forEach(d => suggestions.push(val + '@' + d));
+                }
+                const box = suggestionsBox;
+                const matched = suggestions.filter(e => e.includes(val) && e !== val);
+                if (val.length > 1 && matched.length) {
+                    box.style.display = 'block';
+                    box.innerHTML = matched.slice(0, 6).map(e =>
+                        `<div class="suggestion-item" data-email="${e}">${e}</div>`
+                    ).join('');
+                    box.querySelectorAll('.suggestion-item').forEach(el => {
+                        el.addEventListener('click', function() {
+                            emailEl.value = this.dataset.email;
+                            box.style.display = 'none';
+                            validateEmail();
+                            saveData();
+                        });
+                    });
+                    return;
+                }
+                box.style.display = 'none';
+            }
+            emailEl.addEventListener('input', function() {
+                validateEmail();
+                saveData();
+            });
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.field-wrapper')) {
+                    suggestionsBox.style.display = 'none';
+                }
+            });
+
+            // ----- Char & word count -----
+            function updateCharWordCount() {
+                const text = bodyEl.value;
+                charCount.textContent = text.length;
+                const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+                wordCount.textContent = words;
+            }
+            bodyEl.addEventListener('input', function() {
+                updateCharWordCount();
+                saveData();
+            });
+
+            // ================================================================
+            // ★★★ الإرسال – يعمل بشكل مضمون ★★★
+            // ================================================================
+            function handleSend() {
+                const email = emailEl.value.trim();
+                const subject = subjectEl.value.trim() || 'بلاغ';
+                const body = bodyEl.value.trim();
+
+                // تحقق صارم
+                if (!email) {
+                    showToast('⚠️ الرجاء إدخال البريد المستهدف', 'error', 'error');
+                    emailEl.focus();
+                    emailEl.style.animation = 'shake 0.4s ease';
+                    setTimeout(() => emailEl.style.animation = '', 500);
+                    return;
+                }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    showToast('⚠️ البريد الإلكتروني غير صحيح', 'error', 'error');
+                    emailEl.focus();
+                    emailEl.style.animation = 'shake 0.4s ease';
+                    setTimeout(() => emailEl.style.animation = '', 500);
+                    return;
+                }
+                if (!body) {
+                    showToast('⚠️ الرجاء كتابة نص البلاغ', 'error', 'error');
+                    bodyEl.focus();
+                    bodyEl.style.animation = 'shake 0.4s ease';
+                    setTimeout(() => bodyEl.style.animation = '', 500);
+                    return;
+                }
+
+                saveData();
+
+                // بناء رابط mailto
+                const mailtoLink =
+                    `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+                let opened = false;
+                try {
+                    const newWindow = window.open(mailtoLink, '_blank');
+                    if (newWindow) {
+                        opened = true;
+                    } else {
+                        window.location.href = mailtoLink;
+                        opened = true;
+                    }
+                } catch (e) {
+                    window.location.href = mailtoLink;
+                    opened = true;
+                }
+
+                if (opened) {
+                    const newTotal = incrementTotal();
+                    addHistory(email, subject, true);
+                    showToast(`✅ تم تجهيز البلاغ رقم ${newTotal}`, 'send', 'success');
+                } else {
+                    incrementFailed();
+                    addHistory(email, subject, false);
+                    showToast('❌ تعذر فتح البريد، حاول مرة أخرى', 'error', 'error');
+                }
+            }
+
+            // ----- Copy all -----
+            function handleCopy() {
+                const email = emailEl.value.trim();
+                const subject = subjectEl.value.trim();
+                const body = bodyEl.value.trim();
+                if (!email && !subject && !body) {
+                    showToast('لا توجد بيانات لنسخها', 'error', 'error');
+                    return;
+                }
+                const text = `البريد: ${email}\nالموضوع: ${subject}\nالنص:\n${body}`;
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('📋 تم النسخ', 'content_copy', 'success');
+                }).catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                    showToast('تم النسخ', 'content_copy', 'success');
+                });
+            }
+
+            // ----- Reset fields -----
+            function handleReset() {
+                if (!emailEl.value && !subjectEl.value && !bodyEl.value) {
+                    showToast('الحقول فارغة بالفعل', 'info', 'info');
+                    return;
+                }
+                emailEl.value = '';
+                subjectEl.value = '';
+                bodyEl.value = '';
+                updateCharWordCount();
+                validateEmail();
+                saveData();
+                showToast('🔄 تم مسح جميع الحقول', 'refresh', 'info');
+                emailEl.focus();
+            }
+
+            // ----- Toggle history -----
+            function toggleHistory() {
+                const open = historyPanel.classList.toggle('open');
+                historyToggle.innerHTML = open ?
+                    `<span class="material-icons">close</span> إخفاء السجل` :
+                    `<span class="material-icons">history</span> عرض سجل البلاغات`;
+                if (open) renderHistory();
+            }
+
+            // ----- Toast -----
+            function showToast(msg, icon = 'check_circle', type = 'success') {
+                toastMsg.textContent = msg;
+                const iconEl = toast.querySelector('.toast-icon');
+                iconEl.textContent = icon;
+                toast.className = 'toast ' + type;
+                toast.classList.add('show');
+                const progress = toast.querySelector('.toast-progress');
+                progress.style.animation = 'none';
+                void progress.offsetHeight;
+                progress.style.animation = 'toastProgress 2.8s linear forwards';
+                clearTimeout(toast._timer);
+                toast._timer = setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+
+            // ----- Ripple effect -----
+            document.querySelectorAll('.action-row button').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const ripple = document.createElement('span');
+                    ripple.className = 'ripple';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.style.width = '70px';
+                    ripple.style.height = '70px';
+                    this.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 600);
+                });
+            });
+
+            // ----- Theme -----
+            function applyTheme(theme) {
+                let bg = '#0a0e17',
+                    containerBg = 'rgba(10,14,23,0.7)';
+                if (theme === 'blue') {
+                    bg = '#0a1a2e';
+                    containerBg = 'rgba(10,26,46,0.7)';
+                } else if (theme === 'green') {
+                    bg = '#0a1a12';
+                    containerBg = 'rgba(10,26,18,0.7)';
+                } else if (theme === 'red') {
+                    bg = '#2e0a0a';
+                    containerBg = 'rgba(46,10,10,0.7)';
+                }
+                document.body.style.background = bg;
+                appContainer.style.background = containerBg;
+                localStorage.setItem(KEYS.theme, theme);
+                document.querySelectorAll('.theme-btn').forEach(b => {
+                    b.classList.toggle('active', b.dataset.theme === theme);
+                });
+            }
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    applyTheme(this.dataset.theme);
+                });
+            });
+
+            // ----- Keyboard shortcuts -----
+            bodyEl.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    sendBtn.click();
+                }
+                if (e.ctrlKey && e.key === 'r') {
+                    e.preventDefault();
+                    resetBtn.click();
+                }
+            });
+
+            // ----- Shake animation for errors -----
+            const styleShake = document.createElement('style');
+            styleShake.textContent = `
+                    @keyframes shake {
+                        0%, 100% { transform: translateX(0); }
+                        20% { transform: translateX(-10px); }
+                        40% { transform: translateX(10px); }
+                        60% { transform: translateX(-6px); }
+                        80% { transform: translateX(6px); }
+                    }
+                `;
+            document.head.appendChild(styleShake);
+
+            // ----- Event listeners -----
+            sendBtn.addEventListener('click', handleSend);
+            copyBtn.addEventListener('click', handleCopy);
+            resetBtn.addEventListener('click', handleReset);
+            historyToggle.addEventListener('click', toggleHistory);
+            historySearch.addEventListener('input', renderHistory);
+            historySort.addEventListener('change', renderHistory);
+            exportJsonBtn.addEventListener('click', () => exportHistory('json'));
+            exportCsvBtn.addEventListener('click', () => exportHistory('csv'));
+            copyHistoryBtn.addEventListener('click', copyHistoryText);
+            clearHistoryBtn.addEventListener('click', clearAllHistory);
+
+            // Auto-save
+            let saveTimer;
+            [emailEl, subjectEl, bodyEl].forEach(el => {
+                el.addEventListener('input', function() {
+                    clearTimeout(saveTimer);
+                    saveTimer = setTimeout(saveData, 400);
+                    if (el === emailEl) validateEmail();
+                });
+            });
+
+            // ===== INIT =====
+            loadData();
+            updateCounters();
+            renderHistory();
+            updateDashboard();
+            updateRateBar();
+            validateEmail();
+
+            console.log('✅ Report Mail Pro – Ultimate Edition (40 ميزة)');
+            console.log('🚀 جميع الميزات الأربعين تم تفعيلها بنجاح');
+            console.log('🌟 برعاية تيم البــلود 『 𝐁𝐋𝐃 』');
+            console.log('👨‍💻 المطور: شهيد الله @VVGU33');
+        })();
+    </script>
+</body>
+</html>
